@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Exam Countdown Dashboard</title>
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --accent: #2563eb;
+      --soon: #f59e0b;
+      --past: #dc2626;
+      --border: #dbe3f0;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 32px 20px 48px;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: 2rem;
+    }
+
+    .intro {
+      margin: 0 0 24px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .next-exam-banner {
+      background: linear-gradient(135deg, #e0e7ff, #eef2ff);
+      border: 1px solid #c7d2fe;
+      border-radius: 16px;
+      padding: 18px 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.04);
+    }
+
+    .next-exam-label {
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+
+    .next-exam-title {
+      font-size: 1.35rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+      line-height: 1.3;
+    }
+
+    .next-exam-meta {
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.05);
+      margin-bottom: 24px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 2fr 1.2fr 1fr auto;
+      gap: 12px;
+      align-items: end;
+    }
+
+    label {
+      display: block;
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 1rem;
+      background: white;
+    }
+
+    button {
+      border: none;
+      border-radius: 10px;
+      padding: 11px 16px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .primary {
+      background: var(--accent);
+      color: white;
+    }
+
+    .secondary {
+      background: #eef2ff;
+      color: var(--accent);
+    }
+
+    .danger {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+    }
+
+    .footer-note {
+      margin-top: 18px;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .set-group {
+      margin-bottom: 28px;
+    }
+
+    .set-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+    }
+
+    .set-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .set-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 999px;
+      flex: 0 0 auto;
+    }
+
+    .colour-0 { background: #2563eb; }
+    .colour-1 { background: #7c3aed; }
+    .colour-2 { background: #059669; }
+    .colour-3 { background: #ea580c; }
+    .colour-4 { background: #dc2626; }
+    .colour-5 { background: #0891b2; }
+    .colour-6 { background: #65a30d; }
+    .colour-7 { background: #c026d3; }
+
+    .set-heading {
+      margin: 0;
+      font-size: 1.2rem;
+      color: var(--text);
+    }
+
+    .set-subtitle {
+      color: var(--muted);
+      font-size: 0.92rem;
+      margin-top: 2px;
+    }
+
+    .toggle-btn {
+      background: #f8fafc;
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+    }
+
+    .set-group.collapsed .cards {
+      display: none;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-left: 6px solid var(--accent);
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.04);
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .set-colour-0 { border-left-color: #2563eb; }
+    .set-colour-1 { border-left-color: #7c3aed; }
+    .set-colour-2 { border-left-color: #059669; }
+    .set-colour-3 { border-left-color: #ea580c; }
+    .set-colour-4 { border-left-color: #dc2626; }
+    .set-colour-5 { border-left-color: #0891b2; }
+    .set-colour-6 { border-left-color: #65a30d; }
+    .set-colour-7 { border-left-color: #c026d3; }
+
+    .card.soon {
+      border-left-width: 8px;
+    }
+
+    .card.past {
+      border-left-color: var(--past);
+      opacity: 0.88;
+    }
+
+    .title-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: flex-start;
+      margin-bottom: 10px;
+    }
+
+    .title-row > div:first-child {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .action-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .exam-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin: 0 0 8px;
+      line-height: 1.25;
+      overflow-wrap: anywhere;
+    }
+
+    .exam-date {
+      font-size: 0.95rem;
+      color: var(--muted);
+      margin-bottom: 12px;
+      line-height: 1.35;
+      overflow-wrap: anywhere;
+    }
+
+    .countdown {
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin-bottom: 16px;
+      line-height: 1.3;
+      overflow-wrap: anywhere;
+    }
+
+    .mini {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: auto;
+    }
+
+    .mini-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      text-align: center;
+      padding: 10px 6px;
+      min-width: 0;
+    }
+
+    .mini-value {
+      font-size: 1.1rem;
+      font-weight: 700;
+      line-height: 1.1;
+    }
+
+    .mini-label {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      overflow-wrap: anywhere;
+    }
+
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      padding: 28px;
+      background: white;
+      border: 1px dashed var(--border);
+      border-radius: 16px;
+    }
+
+    @media (max-width: 800px) {
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .cards {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .title-row,
+      .set-header {
+        flex-direction: column;
+      }
+
+      .title-row button,
+      .toggle-btn {
+        align-self: flex-start;
+      }
+
+      .mini {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .next-exam-title {
+        font-size: 1.15rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Exam Countdown Dashboard</h1>
+    <p class="intro">
+      Add an exam name and its exact date and time. The page automatically works out the remaining time and updates every second.
+    </p>
+
+    <div id="nextExamBanner" class="next-exam-banner"></div>
+
+    <div class="panel">
+      <div class="form-grid">
+        <div>
+          <label for="examName">Exam name</label>
+          <input id="examName" type="text" placeholder="e.g. Year 11 Maths Paper 1" />
+        </div>
+        <div>
+          <label for="examDateTime">Date and time</label>
+          <input id="examDateTime" type="datetime-local" />
+        </div>
+        <div>
+          <label for="setName">Set / class</label>
+          <input id="setName" type="text" placeholder="e.g. 11A" />
+        </div>
+        <div>
+          <button class="primary" id="addExamBtn" type="button">Add exam</button>
+          <button class="secondary" id="cancelEditBtn" type="button" style="display:none; margin-top:8px; width:100%;">Cancel edit</button>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <button class="secondary" id="loadExamplesBtn" type="button">Load example exams</button>
+        <button class="danger" id="clearAllBtn" type="button">Clear all</button>
+      </div>
+
+      <div class="footer-note">
+        Your exams are saved in this browser on this page.
+      </div>
+    </div>
+
+    <div id="cards"></div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'examCountdowns';
+    const cardsEl = document.getElementById('cards');
+    const nextExamBannerEl = document.getElementById('nextExamBanner');
+    const examNameEl = document.getElementById('examName');
+    const examDateTimeEl = document.getElementById('examDateTime');
+    const setNameEl = document.getElementById('setName');
+    const addExamBtn = document.getElementById('addExamBtn');
+    const loadExamplesBtn = document.getElementById('loadExamplesBtn');
+    const clearAllBtn = document.getElementById('clearAllBtn');
+    const cancelEditBtn = document.getElementById('cancelEditBtn');
+
+    const setColours = ['colour-0', 'colour-1', 'colour-2', 'colour-3', 'colour-4', 'colour-5', 'colour-6', 'colour-7'];
+
+    let exams = loadExams();
+    let collapsedSets = new Set();
+    let editingExamId = null;
+    let setColourMap = new Map();
+
+    function loadExams() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (error) {
+        console.error('Could not load exams:', error);
+        return [];
+      }
+    }
+
+    function saveExams() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(exams));
+    }
+
+    function formatDate(dateString) {
+      const date = new Date(dateString);
+      return date.toLocaleString([], {
+        weekday: 'short',
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+    }
+
+    function getTimeParts(ms) {
+      const totalSeconds = Math.max(0, Math.floor(ms / 1000));
+      const days = Math.floor(totalSeconds / 86400);
+      const hours = Math.floor((totalSeconds % 86400) / 3600);
+      const minutes = Math.floor((totalSeconds % 3600) / 60);
+      const seconds = totalSeconds % 60;
+      return { days, hours, minutes, seconds };
+    }
+
+    function getCountdownText(ms) {
+      if (ms <= 0) return 'This exam has started or finished.';
+      const { days, hours, minutes, seconds } = getTimeParts(ms);
+      return `${days}d ${hours}h ${minutes}m ${seconds}s remaining`;
+    }
+
+    function rebuildSetColourMap() {
+      setColourMap = new Map();
+      const setNames = [...new Set(
+        exams.map(exam => exam.setName && exam.setName.trim() ? exam.setName.trim() : 'Unassigned')
+      )];
+
+      setNames.forEach((setName, index) => {
+        setColourMap.set(setName, setColours[index % setColours.length]);
+      });
+    }
+
+    function getSetColourClass(setName) {
+      if (!setColourMap.has(setName)) {
+        const index = setColourMap.size % setColours.length;
+        setColourMap.set(setName, setColours[index]);
+      }
+      return setColourMap.get(setName);
+    }
+
+    function escapeHtml(text) {
+      return String(text)
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;')
+        .replaceAll("'", '&#039;');
+    }
+
+    function clearForm() {
+      examNameEl.value = '';
+      examDateTimeEl.value = '';
+      setNameEl.value = '';
+      editingExamId = null;
+      addExamBtn.textContent = 'Add exam';
+      cancelEditBtn.style.display = 'none';
+    }
+
+    function addOrSaveExam() {
+      const name = examNameEl.value.trim();
+      const dateTime = examDateTimeEl.value;
+      const setName = setNameEl.value.trim();
+
+      if (!name || !dateTime) {
+        alert('Please enter an exam name and a date/time.');
+        return;
+      }
+
+      if (editingExamId) {
+        exams = exams.map(exam =>
+          exam.id === editingExamId
+            ? { ...exam, name, dateTime, setName }
+            : exam
+        );
+      } else {
+        exams.push({
+          id: crypto.randomUUID(),
+          name,
+          dateTime,
+          setName
+        });
+      }
+
+      rebuildSetColourMap();
+      saveExams();
+      clearForm();
+      render();
+    }
+
+    function startEdit(id) {
+      const exam = exams.find(e => e.id === id);
+      if (!exam) return;
+
+      examNameEl.value = exam.name || '';
+      examDateTimeEl.value = exam.dateTime || '';
+      setNameEl.value = exam.setName || '';
+      editingExamId = id;
+      addExamBtn.textContent = 'Save changes';
+      cancelEditBtn.style.display = 'block';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      examNameEl.focus();
+    }
+
+    function cancelEdit() {
+      clearForm();
+    }
+
+    function deleteExam(id) {
+      exams = exams.filter(exam => exam.id !== id);
+      if (editingExamId === id) clearForm();
+      rebuildSetColourMap();
+      saveExams();
+      render();
+    }
+
+    function clearAll() {
+      if (!confirm('Clear all exams?')) return;
+      exams = [];
+      clearForm();
+      rebuildSetColourMap();
+      saveExams();
+      render();
+    }
+
+    function loadExamples() {
+      const now = new Date();
+      const oneDay = 24 * 60 * 60 * 1000;
+      exams = [
+        {
+          id: crypto.randomUUID(),
+          name: 'Year 11 Maths Paper 1',
+          dateTime: new Date(now.getTime() + 12 * oneDay).toISOString().slice(0, 16),
+          setName: '11A'
+        },
+        {
+          id: crypto.randomUUID(),
+          name: 'Year 12 Mechanics Test',
+          dateTime: new Date(now.getTime() + 4 * oneDay + 3 * 60 * 60 * 1000).toISOString().slice(0, 16),
+          setName: '12 FM'
+        },
+        {
+          id: crypto.randomUUID(),
+          name: 'Year 13 Further Maths Mock',
+          dateTime: new Date(now.getTime() + 20 * oneDay + 90 * 60 * 1000).toISOString().slice(0, 16),
+          setName: '13 FM'
+        }
+      ];
+      clearForm();
+      rebuildSetColourMap();
+      saveExams();
+      render();
+    }
+
+    function toggleSet(setName) {
+      if (collapsedSets.has(setName)) {
+        collapsedSets.delete(setName);
+      } else {
+        collapsedSets.add(setName);
+      }
+      render();
+    }
+
+    function renderNextExamBanner(sorted) {
+      const nextExam = sorted.find(exam => new Date(exam.dateTime) - new Date() > 0);
+
+      if (!nextExam) {
+        nextExamBannerEl.innerHTML = `
+          <div class="next-exam-label">Next exam</div>
+          <div class="next-exam-title">No upcoming exams</div>
+          <div class="next-exam-meta">Add a future exam to see the next countdown here.</div>
+        `;
+        return;
+      }
+
+      const diff = new Date(nextExam.dateTime) - new Date();
+      const setText = nextExam.setName ? ` · ${escapeHtml(nextExam.setName)}` : '';
+
+      nextExamBannerEl.innerHTML = `
+        <div class="next-exam-label">Next exam</div>
+        <div class="next-exam-title">${escapeHtml(nextExam.name)}</div>
+        <div class="next-exam-meta">${escapeHtml(formatDate(nextExam.dateTime))}${setText} · ${getCountdownText(diff)}</div>
+      `;
+    }
+
+    function render() {
+      rebuildSetColourMap();
+
+      const sorted = [...exams].sort((a, b) => new Date(a.dateTime) - new Date(b.dateTime));
+      renderNextExamBanner(sorted);
+
+      if (!sorted.length) {
+        cardsEl.innerHTML = `
+          <div class="empty">
+            No exams added yet. Enter an exam name and date/time above to create your first countdown.
+          </div>
+        `;
+        return;
+      }
+
+      const groups = new Map();
+      for (const exam of sorted) {
+        const key = exam.setName && exam.setName.trim() ? exam.setName.trim() : 'Unassigned';
+        if (!groups.has(key)) groups.set(key, []);
+        groups.get(key).push(exam);
+      }
+
+      cardsEl.innerHTML = Array.from(groups.entries()).map(([setName, examsInSet]) => {
+        const colourClass = getSetColourClass(setName);
+        const cardColourClass = colourClass.replace('colour', 'set-colour');
+        const collapsed = collapsedSets.has(setName);
+
+        const cardsHtml = examsInSet.map(exam => {
+          const diff = new Date(exam.dateTime) - new Date();
+          const parts = getTimeParts(diff);
+          const isPast = diff <= 0;
+          const isSoon = diff > 0 && diff < 7 * 24 * 60 * 60 * 1000;
+
+          return `
+            <div class="card ${cardColourClass} ${isPast ? 'past' : ''} ${isSoon ? 'soon' : ''}">
+              <div class="title-row">
+                <div>
+                  <div class="exam-title">${escapeHtml(exam.name)}</div>
+                  <div class="exam-date">${escapeHtml(formatDate(exam.dateTime))}</div>
+                </div>
+                <div class="action-row">
+                  <button class="secondary" onclick="startEdit('${exam.id}')">Edit</button>
+                  <button class="danger" onclick="deleteExam('${exam.id}')">Delete</button>
+                </div>
+              </div>
+              <div class="countdown">${getCountdownText(diff)}</div>
+              <div class="mini">
+                <div class="mini-box"><div class="mini-value">${parts.days}</div><div class="mini-label">Days</div></div>
+                <div class="mini-box"><div class="mini-value">${parts.hours}</div><div class="mini-label">Hours</div></div>
+                <div class="mini-box"><div class="mini-value">${parts.minutes}</div><div class="mini-label">Minutes</div></div>
+                <div class="mini-box"><div class="mini-value">${parts.seconds}</div><div class="mini-label">Seconds</div></div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <section class="set-group ${collapsed ? 'collapsed' : ''}">
+            <div class="set-header">
+              <div class="set-title-wrap">
+                <span class="set-dot ${colourClass}"></span>
+                <div>
+                  <h2 class="set-heading">${escapeHtml(setName)}</h2>
+                  <div class="set-subtitle">${examsInSet.length} exam${examsInSet.length === 1 ? '' : 's'}</div>
+                </div>
+              </div>
+              <button class="toggle-btn" onclick='toggleSet(${JSON.stringify(setName)})'>
+                ${collapsed ? 'Expand' : 'Collapse'}
+              </button>
+            </div>
+            <div class="cards">${cardsHtml}</div>
+          </section>
+        `;
+      }).join('');
+    }
+
+    addExamBtn.addEventListener('click', addOrSaveExam);
+    cancelEditBtn.addEventListener('click', cancelEdit);
+    loadExamplesBtn.addEventListener('click', loadExamples);
+    clearAllBtn.addEventListener('click', clearAll);
+
+    examNameEl.addEventListener('keydown', event => {
+      if (event.key === 'Enter') addOrSaveExam();
+    });
+
+    setNameEl.addEventListener('keydown', event => {
+      if (event.key === 'Enter') addOrSaveExam();
+    });
+
+    window.startEdit = startEdit;
+    window.deleteExam = deleteExam;
+    window.toggleSet = toggleSet;
+
+    rebuildSetColourMap();
+    render();
+    setInterval(render, 1000);
+  </script>
+</body>
+</html>
