@@ -74,73 +74,14 @@
       line-height: 1.4;
     }
 
-    .panel {
+    .status-note {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 16px;
-      padding: 20px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.05);
+      padding: 16px 18px;
       margin-bottom: 24px;
-    }
-
-    .form-grid {
-      display: grid;
-      grid-template-columns: 2fr 1.2fr 1fr auto;
-      gap: 12px;
-      align-items: end;
-    }
-
-    label {
-      display: block;
-      font-size: 0.9rem;
-      font-weight: 600;
-      margin-bottom: 6px;
-    }
-
-    input {
-      width: 100%;
-      padding: 10px 12px;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      font-size: 1rem;
-      background: white;
-    }
-
-    button {
-      border: none;
-      border-radius: 10px;
-      padding: 11px 16px;
-      font-size: 1rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .primary {
-      background: var(--accent);
-      color: white;
-    }
-
-    .secondary {
-      background: #eef2ff;
-      color: var(--accent);
-    }
-
-    .danger {
-      background: #fee2e2;
-      color: #991b1b;
-    }
-
-    .toolbar {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-      margin-top: 14px;
-    }
-
-    .footer-note {
-      margin-top: 18px;
       color: var(--muted);
-      font-size: 0.9rem;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.05);
     }
 
     .set-group {
@@ -199,6 +140,10 @@
       color: var(--text);
       border: 1px solid var(--border);
       padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
     }
 
     .set-group.collapsed .cards {
@@ -241,25 +186,6 @@
     .card.past {
       border-left-color: var(--past);
       opacity: 0.88;
-    }
-
-    .title-row {
-      display: flex;
-      justify-content: space-between;
-      gap: 12px;
-      align-items: flex-start;
-      margin-bottom: 10px;
-    }
-
-    .title-row > div:first-child {
-      min-width: 0;
-      flex: 1;
-    }
-
-    .action-row {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
     }
 
     .exam-title {
@@ -327,22 +253,16 @@
     }
 
     @media (max-width: 800px) {
-      .form-grid {
-        grid-template-columns: 1fr;
-      }
-
       .cards {
         grid-template-columns: 1fr;
       }
     }
 
     @media (max-width: 520px) {
-      .title-row,
       .set-header {
         flex-direction: column;
       }
 
-      .title-row button,
       .toggle-btn {
         align-self: flex-start;
       }
@@ -361,88 +281,44 @@
   <div class="container">
     <h1>Exam Countdown Dashboard</h1>
     <p class="intro">
-      Add an exam name and its exact date and time. The page automatically works out the remaining time and updates every second.
+      This page reads exam data from a shared Google Sheet, so everyone who opens this link sees the same countdowns.
     </p>
 
     <div id="nextExamBanner" class="next-exam-banner"></div>
 
-    <div class="panel">
-      <div class="form-grid">
-        <div>
-          <label for="examName">Exam name</label>
-          <input id="examName" type="text" placeholder="e.g. Year 11 Maths Paper 1" />
-        </div>
-        <div>
-          <label for="examDateTime">Date and time</label>
-          <input id="examDateTime" type="datetime-local" />
-        </div>
-        <div>
-          <label for="setName">Set / class</label>
-          <input id="setName" type="text" placeholder="e.g. 11A" />
-        </div>
-        <div>
-          <button class="primary" id="addExamBtn" type="button">Add exam</button>
-          <button class="secondary" id="cancelEditBtn" type="button" style="display:none; margin-top:8px; width:100%;">Cancel edit</button>
-        </div>
-      </div>
-
-      <div class="toolbar">
-        <button class="secondary" id="loadExamplesBtn" type="button">Load example exams</button>
-        <button class="danger" id="clearAllBtn" type="button">Clear all</button>
-      </div>
-
-      <div class="footer-note">
-        Your exams are saved in this browser on this page.
-      </div>
+    <div class="status-note" id="statusNote">
+      Loading exams from Google Sheets…
     </div>
 
     <div id="cards"></div>
   </div>
 
   <script>
-    const STORAGE_KEY = 'examCountdowns';
-    const cardsEl = document.getElementById('cards');
-    const nextExamBannerEl = document.getElementById('nextExamBanner');
-    const examNameEl = document.getElementById('examName');
-    const examDateTimeEl = document.getElementById('examDateTime');
-    const setNameEl = document.getElementById('setName');
-    const addExamBtn = document.getElementById('addExamBtn');
-    const loadExamplesBtn = document.getElementById('loadExamplesBtn');
-    const clearAllBtn = document.getElementById('clearAllBtn');
-    const cancelEditBtn = document.getElementById('cancelEditBtn');
+    const SHEET_ID = "1tieABlkC3gcVLph7Z7x06OS0ZOEBmyjMxbz9yZeWeFA";
+    const SHEET_NAME = "Sheet1";
 
-    const setColours = ['colour-0', 'colour-1', 'colour-2', 'colour-3', 'colour-4', 'colour-5', 'colour-6', 'colour-7'];
+    const cardsEl = document.getElementById("cards");
+    const nextExamBannerEl = document.getElementById("nextExamBanner");
+    const statusNoteEl = document.getElementById("statusNote");
 
-    let exams = loadExams();
+    const setColours = [
+      "colour-0", "colour-1", "colour-2", "colour-3",
+      "colour-4", "colour-5", "colour-6", "colour-7"
+    ];
+
+    let exams = [];
     let collapsedSets = new Set();
-    let editingExamId = null;
     let setColourMap = new Map();
-
-    function loadExams() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return [];
-        const parsed = JSON.parse(raw);
-        return Array.isArray(parsed) ? parsed : [];
-      } catch (error) {
-        console.error('Could not load exams:', error);
-        return [];
-      }
-    }
-
-    function saveExams() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(exams));
-    }
 
     function formatDate(dateString) {
       const date = new Date(dateString);
       return date.toLocaleString([], {
-        weekday: 'short',
-        day: 'numeric',
-        month: 'short',
-        year: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit'
+        weekday: "short",
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit"
       });
     }
 
@@ -456,7 +332,7 @@
     }
 
     function getCountdownText(ms) {
-      if (ms <= 0) return 'This exam has started or finished.';
+      if (ms <= 0) return "This exam has started or finished.";
       const { days, hours, minutes, seconds } = getTimeParts(ms);
       return `${days}d ${hours}h ${minutes}m ${seconds}s remaining`;
     }
@@ -464,7 +340,7 @@
     function rebuildSetColourMap() {
       setColourMap = new Map();
       const setNames = [...new Set(
-        exams.map(exam => exam.setName && exam.setName.trim() ? exam.setName.trim() : 'Unassigned')
+        exams.map(exam => exam.setName && exam.setName.trim() ? exam.setName.trim() : "Unassigned")
       )];
 
       setNames.forEach((setName, index) => {
@@ -482,115 +358,11 @@
 
     function escapeHtml(text) {
       return String(text)
-        .replaceAll('&', '&amp;')
-        .replaceAll('<', '&lt;')
-        .replaceAll('>', '&gt;')
-        .replaceAll('"', '&quot;')
-        .replaceAll("'", '&#039;');
-    }
-
-    function clearForm() {
-      examNameEl.value = '';
-      examDateTimeEl.value = '';
-      setNameEl.value = '';
-      editingExamId = null;
-      addExamBtn.textContent = 'Add exam';
-      cancelEditBtn.style.display = 'none';
-    }
-
-    function addOrSaveExam() {
-      const name = examNameEl.value.trim();
-      const dateTime = examDateTimeEl.value;
-      const setName = setNameEl.value.trim();
-
-      if (!name || !dateTime) {
-        alert('Please enter an exam name and a date/time.');
-        return;
-      }
-
-      if (editingExamId) {
-        exams = exams.map(exam =>
-          exam.id === editingExamId
-            ? { ...exam, name, dateTime, setName }
-            : exam
-        );
-      } else {
-        exams.push({
-          id: crypto.randomUUID(),
-          name,
-          dateTime,
-          setName
-        });
-      }
-
-      rebuildSetColourMap();
-      saveExams();
-      clearForm();
-      render();
-    }
-
-    function startEdit(id) {
-      const exam = exams.find(e => e.id === id);
-      if (!exam) return;
-
-      examNameEl.value = exam.name || '';
-      examDateTimeEl.value = exam.dateTime || '';
-      setNameEl.value = exam.setName || '';
-      editingExamId = id;
-      addExamBtn.textContent = 'Save changes';
-      cancelEditBtn.style.display = 'block';
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-      examNameEl.focus();
-    }
-
-    function cancelEdit() {
-      clearForm();
-    }
-
-    function deleteExam(id) {
-      exams = exams.filter(exam => exam.id !== id);
-      if (editingExamId === id) clearForm();
-      rebuildSetColourMap();
-      saveExams();
-      render();
-    }
-
-    function clearAll() {
-      if (!confirm('Clear all exams?')) return;
-      exams = [];
-      clearForm();
-      rebuildSetColourMap();
-      saveExams();
-      render();
-    }
-
-    function loadExamples() {
-      const now = new Date();
-      const oneDay = 24 * 60 * 60 * 1000;
-      exams = [
-        {
-          id: crypto.randomUUID(),
-          name: 'Year 11 Maths Paper 1',
-          dateTime: new Date(now.getTime() + 12 * oneDay).toISOString().slice(0, 16),
-          setName: '11A'
-        },
-        {
-          id: crypto.randomUUID(),
-          name: 'Year 12 Mechanics Test',
-          dateTime: new Date(now.getTime() + 4 * oneDay + 3 * 60 * 60 * 1000).toISOString().slice(0, 16),
-          setName: '12 FM'
-        },
-        {
-          id: crypto.randomUUID(),
-          name: 'Year 13 Further Maths Mock',
-          dateTime: new Date(now.getTime() + 20 * oneDay + 90 * 60 * 1000).toISOString().slice(0, 16),
-          setName: '13 FM'
-        }
-      ];
-      clearForm();
-      rebuildSetColourMap();
-      saveExams();
-      render();
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
     }
 
     function toggleSet(setName) {
@@ -609,13 +381,13 @@
         nextExamBannerEl.innerHTML = `
           <div class="next-exam-label">Next exam</div>
           <div class="next-exam-title">No upcoming exams</div>
-          <div class="next-exam-meta">Add a future exam to see the next countdown here.</div>
+          <div class="next-exam-meta">Add a future exam to the Google Sheet to see it here.</div>
         `;
         return;
       }
 
       const diff = new Date(nextExam.dateTime) - new Date();
-      const setText = nextExam.setName ? ` · ${escapeHtml(nextExam.setName)}` : '';
+      const setText = nextExam.setName ? ` · ${escapeHtml(nextExam.setName)}` : "";
 
       nextExamBannerEl.innerHTML = `
         <div class="next-exam-label">Next exam</div>
@@ -633,7 +405,7 @@
       if (!sorted.length) {
         cardsEl.innerHTML = `
           <div class="empty">
-            No exams added yet. Enter an exam name and date/time above to create your first countdown.
+            No exams found. Check that your Google Sheet has columns called <strong>name</strong>, <strong>dateTime</strong>, and <strong>setName</strong>.
           </div>
         `;
         return;
@@ -641,14 +413,14 @@
 
       const groups = new Map();
       for (const exam of sorted) {
-        const key = exam.setName && exam.setName.trim() ? exam.setName.trim() : 'Unassigned';
+        const key = exam.setName && exam.setName.trim() ? exam.setName.trim() : "Unassigned";
         if (!groups.has(key)) groups.set(key, []);
         groups.get(key).push(exam);
       }
 
       cardsEl.innerHTML = Array.from(groups.entries()).map(([setName, examsInSet]) => {
         const colourClass = getSetColourClass(setName);
-        const cardColourClass = colourClass.replace('colour', 'set-colour');
+        const cardColourClass = colourClass.replace("colour", "set-colour");
         const collapsed = collapsedSets.has(setName);
 
         const cardsHtml = examsInSet.map(exam => {
@@ -658,17 +430,9 @@
           const isSoon = diff > 0 && diff < 7 * 24 * 60 * 60 * 1000;
 
           return `
-            <div class="card ${cardColourClass} ${isPast ? 'past' : ''} ${isSoon ? 'soon' : ''}">
-              <div class="title-row">
-                <div>
-                  <div class="exam-title">${escapeHtml(exam.name)}</div>
-                  <div class="exam-date">${escapeHtml(formatDate(exam.dateTime))}</div>
-                </div>
-                <div class="action-row">
-                  <button class="secondary" onclick="startEdit('${exam.id}')">Edit</button>
-                  <button class="danger" onclick="deleteExam('${exam.id}')">Delete</button>
-                </div>
-              </div>
+            <div class="card ${cardColourClass} ${isPast ? "past" : ""} ${isSoon ? "soon" : ""}">
+              <div class="exam-title">${escapeHtml(exam.name)}</div>
+              <div class="exam-date">${escapeHtml(formatDate(exam.dateTime))}</div>
               <div class="countdown">${getCountdownText(diff)}</div>
               <div class="mini">
                 <div class="mini-box"><div class="mini-value">${parts.days}</div><div class="mini-label">Days</div></div>
@@ -678,47 +442,64 @@
               </div>
             </div>
           `;
-        }).join('');
+        }).join("");
 
         return `
-          <section class="set-group ${collapsed ? 'collapsed' : ''}">
+          <section class="set-group ${collapsed ? "collapsed" : ""}">
             <div class="set-header">
               <div class="set-title-wrap">
                 <span class="set-dot ${colourClass}"></span>
                 <div>
                   <h2 class="set-heading">${escapeHtml(setName)}</h2>
-                  <div class="set-subtitle">${examsInSet.length} exam${examsInSet.length === 1 ? '' : 's'}</div>
+                  <div class="set-subtitle">${examsInSet.length} exam${examsInSet.length === 1 ? "" : "s"}</div>
                 </div>
               </div>
               <button class="toggle-btn" onclick='toggleSet(${JSON.stringify(setName)})'>
-                ${collapsed ? 'Expand' : 'Collapse'}
+                ${collapsed ? "Expand" : "Collapse"}
               </button>
             </div>
             <div class="cards">${cardsHtml}</div>
           </section>
         `;
-      }).join('');
+      }).join("");
     }
 
-    addExamBtn.addEventListener('click', addOrSaveExam);
-    cancelEditBtn.addEventListener('click', cancelEdit);
-    loadExamplesBtn.addEventListener('click', loadExamples);
-    clearAllBtn.addEventListener('click', clearAll);
+    async function loadFromSheet() {
+      const url = `https://opensheet.elk.sh/${SHEET_ID}/${encodeURIComponent(SHEET_NAME)}`;
 
-    examNameEl.addEventListener('keydown', event => {
-      if (event.key === 'Enter') addOrSaveExam();
-    });
+      try {
+        statusNoteEl.textContent = "Loading exams from Google Sheets…";
 
-    setNameEl.addEventListener('keydown', event => {
-      if (event.key === 'Enter') addOrSaveExam();
-    });
+        const response = await fetch(url);
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}`);
+        }
 
-    window.startEdit = startEdit;
-    window.deleteExam = deleteExam;
+        const data = await response.json();
+
+        exams = data
+          .filter(row => row.name && row.dateTime)
+          .map(row => ({
+            id: crypto.randomUUID(),
+            name: String(row.name).trim(),
+            dateTime: String(row.dateTime).trim(),
+            setName: row.setName ? String(row.setName).trim() : ""
+          }));
+
+        statusNoteEl.textContent = `Loaded ${exams.length} exam${exams.length === 1 ? "" : "s"} from Google Sheets. This page refreshes automatically every minute.`;
+        render();
+      } catch (error) {
+        console.error("Error loading sheet:", error);
+        statusNoteEl.textContent = "Could not load the Google Sheet. Check the Sheet ID, sheet name, and sharing settings.";
+        exams = [];
+        render();
+      }
+    }
+
     window.toggleSet = toggleSet;
 
-    rebuildSetColourMap();
-    render();
+    loadFromSheet();
+    setInterval(loadFromSheet, 60000);
     setInterval(render, 1000);
   </script>
 </body>
